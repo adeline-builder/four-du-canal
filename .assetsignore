@@ -1,0 +1,6 @@
+supabase/
+tests/
+docs/
+README.md
+wrangler.jsonc
+.assetsignore
