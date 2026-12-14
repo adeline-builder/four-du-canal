@@ -26,6 +26,12 @@ export async function requireLogin(zone, rolesAcceptes) {
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-mdp').value;
       if (!email || !password) { err.textContent = 'Saisissez votre e-mail et votre mot de passe.'; err.hidden = false; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) {
+        err.textContent = 'Le premier champ attend une adresse e-mail, par exemple claire@demo.lefourducanal.fr. Le mot de passe se saisit dans le second champ.';
+        err.hidden = false;
+        document.getElementById('login-email').focus();
+        return;
+      }
       const res = await supabase.auth.signInWithPassword({ email, password });
       if (res.error) { err.textContent = 'E-mail ou mot de passe incorrect.'; err.hidden = false; return; }
       const profil = await chargerProfil(res.data.user);
