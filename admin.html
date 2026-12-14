@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Organisateurs · Concours de galettes · Le Four du Canal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="large">
+  <header class="entete">
+    <div class="wrap">
+      <a class="marque" href="index.html">Le Four du Canal</a>
+      <nav id="nav-compte" hidden><span id="qui"></span> <a href="jury.html">Noter les galettes</a> <button class="btn btn-ligne btn-petit" id="deconnexion">Se déconnecter</button></nav>
+    </div>
+  </header>
+  <main class="page-simple">
+    <div class="wrap">
+      <h1>Espace organisateurs</h1>
+      <div id="zone"></div>
+
+      <div id="app" hidden>
+        <div class="onglets" role="tablist">
+          <button role="tab" aria-selected="true" data-onglet="inscrits">Inscrits</button>
+          <button role="tab" aria-selected="false" data-onglet="classement">Classement</button>
+          <button role="tab" aria-selected="false" data-onglet="emails">E-mails</button>
+          <button role="tab" aria-selected="false" data-onglet="reglages">Réglages</button>
+        </div>
+
+        <!-- INSCRITS -->
+        <section id="onglet-inscrits" role="tabpanel" style="padding:0">
+          <div class="compteurs" id="compteurs"></div>
+          <div class="barre-outils">
+            <div class="champ"><label for="f-cat">Catégorie</label><select id="f-cat"><option value="">Toutes</option><option value="enfants">Enfants</option><option value="adultes">Adultes</option></select></div>
+            <div class="champ"><label for="f-statut">Statut</label><select id="f-statut"><option value="">Tous</option><option value="confirme">Confirmés</option><option value="attente">Liste d'attente</option><option value="desiste">Désistés</option></select></div>
+            <button class="btn btn-ligne btn-petit" id="export">Exporter en CSV (Excel)</button>
+          </div>
+          <div class="tableau-scroll"><table id="table-inscrits"></table></div>
+          <p class="mentions-form" style="margin-top:.8rem">« Présent » se coche le jour J à l'arrivée de la galette. « Hors concours » retire la galette du classement (par exemple si ce n'est pas une galette).</p>
+        </section>
+
+        <!-- CLASSEMENT -->
+        <section id="onglet-classement" role="tabpanel" hidden style="padding:0">
+          <p>Note finale = (2 × goût + aspect + technique + originalité) / 5. Chaque critère est la moyenne des jurés qui l'ont noté. En cas d'égalité, la meilleure moyenne de goût passe devant ; sinon, tirage au sort à la fève.</p>
+          <div class="barre-outils">
+            <button class="btn btn-petit" id="publier"></button>
+            <button class="btn btn-ligne btn-petit" id="rafraichir">Actualiser</button>
+          </div>
+          <div id="classement"></div>
+        </section>
+
+        <!-- E-MAILS -->
+        <section id="onglet-emails" role="tabpanel" hidden style="padding:0">
+          <div class="alerte alerte-info">Environnement de test : les e-mails sont réellement envoyés, mais uniquement vers l'adresse de test configurée dans Supabase. Le statut « test envoyé » l'indique. Aucun participant ne reçoit de message.</div>
+          <h2>Les 4 e-mails du concours</h2>
+          <div class="tableau-scroll"><table id="table-modeles"></table></div>
+          <div id="apercu" style="margin:1rem 0 2rem"></div>
+          <h2>Journal des envois</h2>
+          <div class="barre-outils">
+            <button class="btn btn-ligne btn-petit" id="rappel">Préparer le rappel J-3</button>
+            <button class="btn btn-petit" id="envoyer-emails">Envoyer les e-mails en attente (test)</button>
+          </div>
+          <div class="tableau-scroll"><table id="table-emails"></table></div>
+        </section>
+
+        <!-- RÉGLAGES -->
+        <section id="onglet-reglages" role="tabpanel" hidden style="padding:0">
+          <form class="formulaire" id="form-reglages" novalidate>
+            <div class="champ"><label for="r-capacity">Nombre de places</label><span class="aide">20 à la boutique, 25 si la salle des fêtes est obtenue. Réduire ce nombre ne désinscrit personne.</span><input type="number" id="r-capacity" min="1" max="200" required></div>
+            <div class="champ"><label for="r-lieu">Lieu affiché sur la page</label><textarea id="r-lieu" maxlength="300"></textarea></div>
+            <div class="champ"><label for="r-reglement">Lien vers le règlement <span class="facultatif">(facultatif)</span></label><span class="aide">Dès qu'un lien est saisi, la case « J'accepte le règlement » devient obligatoire dans le formulaire.</span><input type="url" id="r-reglement" placeholder="https://lefourducanal.fr/reglement-concours.pdf"></div>
+            <div class="alerte alerte-erreur" id="err-reglages" role="alert" hidden></div>
+            <button class="btn" type="submit">Enregistrer les réglages</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="assets/admin.js"></script>
+</body>
+</html>

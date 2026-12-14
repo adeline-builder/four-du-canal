@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Concours de galettes des rois · Le Four du Canal · samedi 9 janvier</title>
+  <meta name="description" content="Premier concours amateur de galettes des rois du Four du Canal, samedi 9 janvier. Gratuit, ouvert aux enfants dès 7 ans et aux adultes. 20 places.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="proto" id="proto">Prototype de démonstration : les e-mails partent <strong>en environnement de test</strong>, vers une adresse de test uniquement.</div>
+
+  <header class="entete">
+    <div class="wrap">
+      <a class="marque" href="https://lefourducanal.fr">Le Four du Canal</a>
+      <nav><a href="#inscription">S'inscrire</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="accroche" aria-labelledby="titre">
+      <div class="wrap">
+        <div>
+          <h1 id="titre">Le concours de galettes du quartier</h1>
+          <p class="quand">Samedi 9 janvier, de 14 h à 17 h 30</p>
+          <p class="ou" id="lieu-accroche">Lieu confirmé le 19 décembre au plus tard.</p>
+          <p class="intro">Faites votre plus belle galette à la maison, apportez-la, et laissez notre jury la goûter. Gratuit, pour les enfants dès 7 ans comme pour les adultes.</p>
+          <p class="places" id="places" aria-live="polite">20 places</p>
+          <div><a class="btn" href="#inscription" id="cta-accroche">Je m'inscris gratuitement</a></div>
+        </div>
+        <svg class="galette" viewBox="0 0 400 400" role="img" aria-label="Une galette des rois dorée, sa rosace dessinée au couteau">
+  <defs>
+    <radialGradient id="dorure" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#F6CD6A"/>
+      <stop offset=".55" stop-color="#E0A526"/>
+      <stop offset="1" stop-color="#B9791A"/>
+    </radialGradient>
+  </defs>
+  <path class="feuillete" d="M376.0 200.0 Q401.9 229.0 368.9 249.6 Q385.6 284.7 348.1 295.2 Q354.2 333.6 315.3 333.0 Q310.3 371.6 273.1 360.1 Q257.5 395.7 225.0 374.2 Q200.0 404.0 175.0 374.2 Q142.5 395.7 126.9 360.1 Q89.7 371.6 84.7 333.0 Q45.8 333.6 51.9 295.2 Q14.4 284.7 31.1 249.6 Q-1.9 229.0 24.0 200.0 Q-1.9 171.0 31.1 150.4 Q14.4 115.3 51.9 104.8 Q45.8 66.4 84.7 67.0 Q89.7 28.4 126.9 39.9 Q142.5 4.3 175.0 25.8 Q200.0 -4.0 225.0 25.8 Q257.5 4.3 273.1 39.9 Q310.3 28.4 315.3 67.0 Q354.2 66.4 348.1 104.8 Q385.6 115.3 368.9 150.4 Q401.9 171.0 376.0 200.0Z"/>
+  <circle cx="200" cy="200" r="168" fill="url(#dorure)"/>
+  <g class="rosaces">
+        <path class="rosace" d="M200 200 Q281.0 249.7 350.0 200.0"/>
+    <path class="rosace" d="M200 200 Q255.8 276.9 338.6 257.4"/>
+    <path class="rosace" d="M200 200 Q222.2 292.4 306.1 306.1"/>
+    <path class="rosace" d="M200 200 Q185.1 293.8 257.4 338.6"/>
+    <path class="rosace" d="M200 200 Q150.3 281.0 200.0 350.0"/>
+    <path class="rosace" d="M200 200 Q123.1 255.8 142.6 338.6"/>
+    <path class="rosace" d="M200 200 Q107.6 222.2 93.9 306.1"/>
+    <path class="rosace" d="M200 200 Q106.2 185.1 61.4 257.4"/>
+    <path class="rosace" d="M200 200 Q119.0 150.3 50.0 200.0"/>
+    <path class="rosace" d="M200 200 Q144.2 123.1 61.4 142.6"/>
+    <path class="rosace" d="M200 200 Q177.8 107.6 93.9 93.9"/>
+    <path class="rosace" d="M200 200 Q214.9 106.2 142.6 61.4"/>
+    <path class="rosace" d="M200 200 Q249.7 119.0 200.0 50.0"/>
+    <path class="rosace" d="M200 200 Q276.9 144.2 257.4 61.4"/>
+    <path class="rosace" d="M200 200 Q292.4 177.8 306.1 93.9"/>
+    <path class="rosace" d="M200 200 Q293.8 214.9 338.6 142.6"/>
+  </g>
+  <circle class="cheminee" cx="200" cy="200" r="7"/>
+</svg>
+      </div>
+    </section>
+
+    <section class="fond-beurre" id="podium-section" hidden aria-labelledby="titre-podium">
+      <div class="wrap">
+        <h2 id="titre-podium">Le palmarès</h2>
+        <p>Bravo à tous les pâtissiers et pâtissières ! Voici les trois premières galettes de chaque catégorie.</p>
+        <div class="podium" id="podium"></div>
+      </div>
+    </section>
+
+    <section class="fond-canal" aria-labelledby="titre-deroule">
+      <div class="wrap">
+        <h2 id="titre-deroule">Comment se passe la journée</h2>
+        <ol class="deroule">
+          <li><span class="heure">14 h</span><strong>Vous déposez votre galette</strong><p>Faite maison, avec une fève à l'intérieur. On lui attribue un numéro.</p></li>
+          <li><span class="heure">Tout l'après-midi</span><strong>Le jury goûte à l'aveugle</strong><p>Les jurés ne voient que le numéro de la galette, jamais le nom de son auteur.</p></li>
+          <li><span class="heure">17 h 30</span><strong>On annonce les gagnants</strong><p>Le palmarès de chaque catégorie est dévoilé sur place, puis affiché ici.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-categories">
+      <div class="wrap">
+        <h2 id="titre-categories">Deux catégories, deux classements</h2>
+        <p>Frangipane, briochée, revisitée : toutes les galettes sont les bienvenues, du moment qu'il y a une fève dedans.</p>
+        <div class="categories">
+          <div class="categorie">
+            <span class="ages">7 à 13 ans</span>
+            <h3>Enfants</h3>
+            <p>Un parent remplit l'inscription. Le coup de main d'un adulte en cuisine est permis.</p>
+          </div>
+          <div class="categorie">
+            <span class="ages">14 ans et plus</span>
+            <h3>Adultes</h3>
+            <p>Entre 14 et 17 ans, l'inscription est faite par un parent.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fond-beurre" aria-labelledby="titre-bareme">
+      <div class="wrap">
+        <h2 id="titre-bareme">Ce que le jury regarde</h2>
+        <p>Chaque critère est noté sur 10. Le goût compte double : une galette doit d'abord être bonne.</p>
+        <div class="bareme" role="list">
+          <div class="critere" role="listitem"><span class="nom">Goût</span><span class="barre x2" aria-label="coefficient 2"></span></div>
+          <div class="critere" role="listitem"><span class="nom">Aspect</span><span class="barre x1" aria-label="coefficient 1"></span></div>
+          <div class="critere" role="listitem"><span class="nom">Technique</span><span class="barre x1" aria-label="coefficient 1"></span></div>
+          <div class="critere" role="listitem"><span class="nom">Originalité</span><span class="barre x1" aria-label="coefficient 1"></span></div>
+        </div>
+        <p>L'aspect, c'est la dorure et le dessin sur le dessus. La technique, c'est la cuisson et le feuilletage. L'originalité récompense ceux qui osent sortir du classique.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-jury">
+      <div class="wrap">
+        <h2 id="titre-jury">Le jury</h2>
+        <div class="jury">
+          <div><h3>Claire Morel</h3><p>Gérante du Four du Canal</p></div>
+          <div><h3>Karim</h3><p>Chef pâtissier du Four du Canal</p></div>
+          <div><h3>Mme Dubois</h3><p>Ancienne pâtissière lyonnaise et cliente fidèle</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="fond-beurre" id="inscription" aria-labelledby="titre-inscription">
+      <div class="wrap">
+        <h2 id="titre-inscription">S'inscrire au concours</h2>
+        <p id="etat-places">L'inscription est gratuite et prend deux minutes.</p>
+
+        <div id="zone-formulaire">
+          <form class="formulaire" id="form" novalidate>
+            <div class="alerte alerte-erreur" id="erreur-globale" role="alert" hidden></div>
+
+            <fieldset>
+              <legend>Qui participe ?</legend>
+              <div class="deux">
+                <div class="champ"><label for="first_name">Prénom du participant</label><input type="text" id="first_name" name="first_name" autocomplete="given-name" required maxlength="60"><span class="msg-erreur" id="err-first_name"></span></div>
+                <div class="champ"><label for="last_name">Nom du participant</label><input type="text" id="last_name" name="last_name" autocomplete="family-name" required maxlength="60"><span class="msg-erreur" id="err-last_name"></span></div>
+              </div>
+              <div class="champ">
+                <label for="age">Âge le 9 janvier</label>
+                <span class="aide" id="aide-age">À partir de 7 ans. Il détermine la catégorie.</span>
+                <input type="number" id="age" name="age" inputmode="numeric" min="7" max="120" required aria-describedby="aide-age categorie-info">
+                <span class="msg-erreur" id="err-age"></span>
+                <span class="aide" id="categorie-info" aria-live="polite"></span>
+              </div>
+              <div class="mineur" id="bloc-parent" hidden>
+                <p>Le participant est mineur : c'est à vous, parent, de l'inscrire et de donner les autorisations.</p>
+                <div class="champ"><label for="parent_name">Votre nom et prénom (parent)</label><input type="text" id="parent_name" name="parent_name" autocomplete="name" maxlength="120"><span class="msg-erreur" id="err-parent_name"></span></div>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend id="legend-contact">Comment vous joindre</legend>
+              <div class="deux">
+                <div class="champ"><label for="email" id="label-email">Adresse e-mail</label><input type="email" id="email" name="email" autocomplete="email" required maxlength="254"><span class="msg-erreur" id="err-email"></span></div>
+                <div class="champ"><label for="phone" id="label-phone">Téléphone</label><input type="tel" id="phone" name="phone" autocomplete="tel" required placeholder="06 12 34 56 78"><span class="msg-erreur" id="err-phone"></span></div>
+              </div>
+              <p class="mentions-form">Nous écrivons uniquement pour ce concours : confirmation, rappel trois jours avant et lien pour vous désister. Le téléphone sert à vous joindre le jour même.</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Votre galette</legend>
+              <div class="champ"><label for="galette_name">Son nom <span class="facultatif">(facultatif, vous pourrez le donner le jour J)</span></label><input type="text" id="galette_name" name="galette_name" maxlength="80" placeholder="Par exemple : Frangipane à l'orange"><span class="msg-erreur" id="err-galette_name"></span></div>
+              <div class="champ" id="champ-noix" role="radiogroup" aria-labelledby="label-noix" aria-describedby="aide-noix">
+                <span class="label" id="label-noix">Contiendra-t-elle des fruits à coque ?</span>
+                <span class="aide" id="aide-noix">Amandes (frangipane), noisettes, pistaches… Une personne du jury y est allergique.</span>
+                <div class="choix">
+                  <label><input type="radio" name="contains_nuts" value="true"> Oui</label>
+                  <label><input type="radio" name="contains_nuts" value="false"> Non</label>
+                </div>
+                <span class="msg-erreur" id="err-contains_nuts"></span>
+              </div>
+              <div class="champ"><label for="allergens">Autres allergènes <span class="facultatif">(facultatif)</span></label><input type="text" id="allergens" name="allergens" maxlength="200" placeholder="Gluten, lait, œuf…"><span class="msg-erreur" id="err-allergens"></span></div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Vos choix</legend>
+              <div class="case"><input type="checkbox" id="consent_image" name="consent_image"><label for="consent_image"><span id="txt-image">J'accepte d'être photographié(e) avec ma galette pour l'Instagram du Four du Canal.</span> <span class="facultatif">Facultatif : vous participez dans tous les cas.</span></label></div>
+              <div class="case"><input type="checkbox" id="consent_news" name="consent_news"><label for="consent_news">Je veux être prévenu(e) des prochains événements du Four du Canal. <span class="facultatif">Facultatif, désabonnement en un clic.</span></label></div>
+              <div class="champ" role="radiogroup" aria-labelledby="label-deja">
+                <span class="label" id="label-deja">Êtes-vous déjà venu(e) au Four du Canal ? <span class="facultatif">(facultatif)</span></span>
+                <div class="choix">
+                  <label><input type="radio" name="deja_client" value="oui"> Oui</label>
+                  <label><input type="radio" name="deja_client" value="non"> Pas encore</label>
+                </div>
+              </div>
+              <div class="case" id="bloc-reglement" hidden><input type="checkbox" id="accept_reglement" name="accept_reglement"><label for="accept_reglement">J'ai lu et j'accepte <a id="lien-reglement" href="#" target="_blank" rel="noopener">le règlement du concours</a>.</label></div>
+              <span class="msg-erreur" id="err-accept_reglement"></span>
+            </fieldset>
+
+            <div class="piege" aria-hidden="true"><label for="website">Ne pas remplir</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+            <button class="btn" type="submit" id="envoyer">Envoyer mon inscription</button>
+            <p class="mentions-form" style="margin-top:1rem">Vos données servent uniquement à organiser le concours et sont supprimées trois mois après. <a href="mentions-legales.html#confidentialite">Politique de confidentialité</a>.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="titre-faq">
+      <div class="wrap">
+        <h2 id="titre-faq">Questions fréquentes</h2>
+        <details><summary>Faut-il payer pour participer ?</summary><p>Non, l'inscription est gratuite.</p></details>
+        <details><summary>Ma galette doit-elle être à la frangipane ?</summary><p>Non. Toutes les galettes des rois sont acceptées : frangipane, briochée, aux fruits, au chocolat… La fève est obligatoire. Une galette qui n'en est pas une sera hors concours.</p></details>
+        <details><summary>Je ne peux plus venir, comment faire ?</summary><p>Cliquez sur le lien « Je me désiste » présent dans vos e-mails. Votre place est aussitôt proposée à la première personne de la liste d'attente.</p></details>
+        <details><summary>Les places sont prises, que se passe-t-il ?</summary><p>Vous pouvez vous inscrire sur la liste d'attente. Si une place se libère, vous êtes prévenu(e) par e-mail, dans l'ordre d'inscription.</p></details>
+        <details><summary>Pourquoi demander les fruits à coque ?</summary><p>Une personne du jury y est allergique : elle ne goûtera pas ces galettes mais notera leur aspect, leur technique et leur originalité. Le classement en tient compte.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pied fond-canal">
+    <div class="wrap">
+      <p><strong>Le Four du Canal</strong>, pâtisserie indépendante. <a href="https://lefourducanal.fr">lefourducanal.fr</a></p>
+      <p>Une question ? <a href="mailto:contact.lefourducanal@gmail.com">contact.lefourducanal@gmail.com</a></p>
+      <p class="liens-pied"><a href="mentions-legales.html">Mentions légales</a> <a href="mentions-legales.html#confidentialite">Confidentialité</a> <a href="admin.html">Espace organisateurs</a></p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script type="module" src="assets/landing.js"></script>
+</body>
+</html>

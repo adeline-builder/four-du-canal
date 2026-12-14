@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Se désister · Concours de galettes · Le Four du Canal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="entete"><div class="wrap"><a class="marque" href="index.html">Le Four du Canal</a></div></header>
+  <main class="page-simple">
+    <div class="wrap">
+      <h1>Se désister du concours</h1>
+      <div class="carte" id="zone" aria-live="polite"><p>Chargement de votre inscription…</p></div>
+    </div>
+  </main>
+  <script type="module">
+    import { supabase, parseError, esc } from './assets/supabase.js';
+    const zone = document.getElementById('zone');
+    const token = new URLSearchParams(location.search).get('t');
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    const message = (titre, texte) => { zone.innerHTML = `<h2>${titre}</h2><p>${texte}</p><a class="btn btn-ligne" href="index.html">Retour à la page du concours</a>`; };
+
+    async function init() {
+      if (!token || !uuid.test(token)) return message('Lien incomplet', 'Ce lien de désistement est incomplet. Utilisez le bouton présent dans votre e-mail, ou écrivez à contact.lefourducanal@gmail.com.');
+      const { data, error } = await supabase.rpc('registration_by_token', { p_token: token });
+      if (error) return message('Service indisponible', esc(parseError(error).form));
+      if (!data) return message('Inscription introuvable', 'Ce lien ne correspond à aucune inscription. Elle a peut-être été supprimée.');
+      if (data.status === 'desiste') return message('Désistement déjà enregistré', `L'inscription de ${esc(data.first_name)} est déjà annulée. Vous n'avez rien d'autre à faire.`);
+
+      const place = data.status === 'confirme' ? 'sa place sera aussitôt proposée à la première personne de la liste d\'attente' : 'il ou elle sortira de la liste d\'attente';
+      zone.innerHTML = `
+        <h2>Annuler l'inscription de ${esc(data.first_name)} ?</h2>
+        <p>Si vous confirmez, ${place}. Cette action est définitive.</p>
+        <div class="barre-outils">
+          <button class="btn btn-danger" id="confirmer">Oui, je me désiste</button>
+          <a class="btn btn-ligne" href="index.html">Non, je garde ma place</a>
+        </div>`;
+      document.getElementById('confirmer').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        e.target.textContent = 'Annulation en cours…';
+        const res = await supabase.rpc('cancel_by_token', { p_token: token });
+        if (res.error) return message('Annulation impossible', esc(parseError(res.error).form));
+        message('Désistement enregistré', `L'inscription de ${esc(data.first_name)} est annulée. Merci de nous avoir prévenus${res.data.promoted ? ' : votre place vient d\'être proposée à une personne de la liste d\'attente' : ''}.`);
+      });
+    }
+    init();
+  </script>
+</body>
+</html>
