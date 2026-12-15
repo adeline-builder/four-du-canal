@@ -81,6 +81,15 @@ $P -c "update settings set podium_publie = true;"
 check "T12 podium publié : prénom + initiale, sans note" '"nom": "Inès R\.".*"rang": 1' "$(anon "select podium();")"
 check "T12 podium : aucune note exposée"     '^0$'                   "$(anon "select count(*) from jsonb_array_elements(podium()) e where e ? 'note_finale' or e ? 'gout';")"
 
+
+echo "--- Intégrité de la notation (audit)"
+check "Notes refusées une fois le podium publié (upsert, comme la page jury)" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$LEA','$KARIM','aspect',2) on conflict (registration_id, juror_id, criterion) do update set value = excluded.value;")"
+check "Podium publié : la note de Karim n'a pas bougé" '^7$' "select value from scores s join profiles p on p.id = s.juror_id where p.display_name='Karim' and s.criterion='aspect' and s.registration_id='$LEA';"
+$P -c "update settings set podium_publie = false;"
+PAUL=$($P -c "select id from registrations where email='paul@test.fr';")
+check "Notes refusées sur une galette désistée" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$PAUL','$KARIM','gout',5);")"
+check "Notes acceptées à nouveau après retrait du podium" '^$' "$(user $KARIM "update scores set value = 7 where juror_id='$KARIM' and criterion='aspect' and registration_id='$LEA';")"
+
 echo "--- Autres"
 check "Juré : ne peut pas modifier les réglages" '^0$|UPDATE 0'      "$(user $KARIM "with u as (update settings set capacity = 99 returning 1) select count(*) from u;")"
 check "Rappel J-3 : mis en file pour les confirmés" '^[0-9]+$'       "$(user $ORG "select queue_reminders();")"

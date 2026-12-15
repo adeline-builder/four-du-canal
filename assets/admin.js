@@ -218,7 +218,22 @@ $('envoyer-emails').onclick = async (e) => {
   e.target.disabled = true;
   const { data, error } = await supabase.functions.invoke('send-emails', { body: { site_url: SITE } });
   e.target.disabled = false;
-  if (error) { toast(`Envoi impossible : ${error.message}. Vérifiez que la fonction send-emails est déployée.`); return; }
+  if (error) {
+    // Lire la raison précise renvoyée par la fonction (statut + message)
+    let raison = error.message;
+    try {
+      const rep = error.context;
+      if (rep && typeof rep.status === 'number') {
+        const corps = await rep.clone().json().catch(async () => ({ error: await rep.text() }));
+        raison = `erreur ${rep.status} : ${corps.error || corps.message || corps.msg || JSON.stringify(corps)}`;
+      }
+    } catch (_) { /* on garde le message générique */ }
+    toast(`Envoi impossible (${raison}).`);
+    $('envoyer-emails').insertAdjacentHTML('afterend', `<p class="msg-erreur" id="err-envoi">Détail : ${esc(raison)}</p>`);
+    document.querySelectorAll('#err-envoi').forEach((el, i, all) => { if (i < all.length - 1) el.remove(); });
+    return;
+  }
+  document.getElementById('err-envoi')?.remove();
   toast(`${data.sent} e-mail${data.sent > 1 ? 's' : ''} envoyé${data.sent > 1 ? 's' : ''} en test${data.failed ? `, ${data.failed} en échec` : ''}.`);
   chargerEmails();
 };

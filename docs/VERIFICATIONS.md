@@ -10,7 +10,30 @@ Le 14 décembre 2026, sur une copie locale de la base (PostgreSQL 16 avec les r�
 | **2. Un visiteur ou un juré ne peut pas lire les données personnelles** | Requêtes directes à la base en anonyme, avec un compte sans rôle et avec un compte juré | Anonyme : `permission denied`. Compte sans rôle et juré : 0 inscription visible. Le juré ne reçoit que numéro, galette et allergènes |
 | **3. Le classement applique la règle de la cliente** | Exemple de la note de cadrage (goût noté par 2 jurés sur 3), puis deux galettes à égalité | 7,60 / 10 comme calculé à la main ; égalité signalée « tirage à la fève », puis ordre appliqué après saisie |
 
-## Tests automatiques de la base : 47 réussis sur 47
+## Vérifications sur la version en ligne (14 décembre, après déploiement)
+
+URL : https://four-du-canal.adeline-webmeup.workers.dev, base Supabase réelle.
+
+| Vérification | Résultat |
+| --- | --- |
+| La landing lit la base (places, lieu) | « 20 places sur 20 encore libres », aucune erreur dans la console |
+| Fichiers non publics (schéma SQL, tests, grille Excel, README, configuration) | 404 |
+| Lecture directe des tables par un anonyme (registrations, scores, email_log, profiles, settings) | Refusée par Supabase (401, permission denied) |
+| Appel anonyme de classement, jury_galettes, queue_reminders, _cancel | Refusé (401) |
+| Connexion de Claire sur l'espace organisateurs | Liste, compteurs et classement corrects avec les données de démo |
+| Connexion de Karim sur l'espace organisateurs | Refusée, comme prévu (rôle juré) |
+| Connexion de Karim sur l'espace jury | Fiches avec numéro, galette et allergènes, sans aucun nom ; 11 galettes notées sur 12 |
+| E-mails en environnement de test (Resend) | Inscription en liste d'attente + désistement d'un confirmé : 2 e-mails en file, envoyés en test, reçus dans la boîte de test avec l'objet [TEST pour …] ; le lien de désistement de l'e-mail annule bien l'inscription |
+
+Panne trouvée et corrigée en ligne : la fonction d'envoi répondait 403. Le journal Supabase a montré que le rôle serveur (`service_role`) n'avait pas de droits sur les tables, puisque l'accès automatique avait été désactivé à la création du projet. Correction : droits ajoutés à `schema.sql`. Invisible en local, où ce rôle avait des droits par défaut.
+
+Test utilisateur : un mot de passe saisi dans le champ e-mail produisait un message trop vague. Correction : la page indique désormais que le premier champ attend une adresse e-mail (commit 2).
+
+## Vérification 4 : audit par une seconde IA (Codex)
+
+Revue statique du dépôt par Codex, qui n'a pas écrit le code. Aucune vulnérabilité critique. Ses recommandations ont été triées une à une (tableau dans le README) : 4 corrigées, 1 déjà couverte par les tests, les autres reportées à une mise en production avec la raison. Correctif principal : notes verrouillées dès la publication du podium et refusées sur une galette désistée ou hors concours.
+
+## Tests automatiques de la base : 51 réussis sur 51
 
 Script : `tests/db_tests.sh`.
 
@@ -21,6 +44,7 @@ Script : `tests/db_tests.sh`.
 - Classement : 7,60, ex aequo, tirage, galette sans note non classée, hors concours retiré.
 - Podium : invisible avant publication, puis prénom + initiale, sans aucune note.
 - Rappel J-3 : mis en file une seule fois par personne.
+- Intégrité de la notation (après audit) : notes refusées une fois le podium publié, refusées sur une galette désistée, acceptées de nouveau si le podium est retiré.
 
 ## Parcours testés dans le navigateur
 
@@ -37,6 +61,4 @@ Script : `tests/db_tests.sh`.
 
 ## Non vérifié
 
-- L'envoi réel par Resend : la fonction a été relue et sa syntaxe vérifiée, mais elle n'a pas pu être exécutée depuis l'environnement de développement. À tester après déploiement (étape 4 de `MISE-EN-LIGNE.md`).
-- Le rendu des polices Google Fonts (bloquées dans l'environnement de test ; polices de secours utilisées pour les captures).
-- Un audit de sécurité par une seconde IA (Codex) : à faire sur le dépôt GitHub avant le rendu.
+- L'envoi à de vrais participants : impossible sans domaine vérifié (prévu hors V1).

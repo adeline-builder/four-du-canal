@@ -8,10 +8,12 @@
 //   EMAIL_MODE       "test" (défaut) ou "production" (exige un domaine vérifié)
 //   EMAIL_FROM       en production : "Le Four du Canal <concours@lefourducanal.fr>"
 //   EMAIL_REPLY_TO   contact.lefourducanal@gmail.com
+//   SITE_URL         https://four-du-canal.adeline-webmeup.workers.dev (liens des e-mails + origine autorisée)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+const SITE = (Deno.env.get('SITE_URL') ?? '').replace(/\/$/, '');
 const cors = {
-  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Origin': SITE ? new URL(SITE).origin : '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 const json = (body: unknown, status = 200) =>
@@ -64,8 +66,9 @@ Deno.serve(async (req) => {
   const { data: profil } = await admin.from('profiles').select('role').eq('id', u.user.id).maybeSingle();
   if (profil?.role !== 'organisateur') return json({ error: 'Réservé aux organisateurs' }, 403);
 
+  // L'URL des liens est fixée côté serveur ; celle envoyée par la page ne sert qu'à défaut
   const { site_url } = await req.json().catch(() => ({}));
-  const siteUrl = String(site_url || '').replace(/\/$/, '');
+  const siteUrl = SITE || String(site_url || '').replace(/\/$/, '');
   const mode = Deno.env.get('EMAIL_MODE') === 'production' ? 'production' : 'test';
   const testTo = Deno.env.get('TEST_RECIPIENT');
   const apiKey = Deno.env.get('RESEND_API_KEY');

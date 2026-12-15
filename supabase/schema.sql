@@ -124,8 +124,21 @@ create policy reg_org_update on public.registrations for update to authenticated
 
 -- Notes : un juré gère ses propres notes, les organisateurs lisent tout
 create policy scores_select on public.scores for select to authenticated using (juror_id = auth.uid() or public.is_organizer());
-create policy scores_insert on public.scores for insert to authenticated with check (juror_id = auth.uid() and public.is_juror());
-create policy scores_update on public.scores for update to authenticated using (juror_id = auth.uid() and public.is_juror()) with check (juror_id = auth.uid() and public.is_juror());
+-- Notation : ouverte jusqu'à la publication du podium, sur les seules galettes confirmées et en concours
+create or replace function public.notation_ouverte() returns boolean
+language sql stable security definer set search_path = public as
+$$ select not podium_publie from public.settings where id = 1 $$;
+create or replace function public.galette_notable(p_reg uuid) returns boolean
+language sql stable security definer set search_path = public as
+$$ select exists (select 1 from public.registrations
+                   where id = p_reg and status = 'confirme' and not hors_concours) $$;
+create policy scores_insert on public.scores for insert to authenticated
+  with check (juror_id = auth.uid() and public.is_juror()
+              and public.notation_ouverte() and public.galette_notable(registration_id));
+create policy scores_update on public.scores for update to authenticated
+  using (juror_id = auth.uid() and public.is_juror() and public.notation_ouverte())
+  with check (juror_id = auth.uid() and public.is_juror()
+              and public.notation_ouverte() and public.galette_notable(registration_id));
 
 -- Journal des e-mails : organisateurs en lecture
 create policy email_org_select on public.email_log for select to authenticated using (public.is_organizer());
@@ -139,6 +152,10 @@ grant select, update (present, hors_concours, tirage_ordre, galette_name) on pub
 grant select on public.registrations to authenticated;
 grant select, insert, update on public.scores to authenticated;
 grant select on public.email_log to authenticated;
+-- Rôle serveur (Edge Function send-emails) : nécessaire car l'accès automatique est désactivé
+grant usage on schema public to service_role;
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
 
 -- ---------------------------------------------------------------------
 -- 4. FONCTIONS INTERNES (non appelables depuis le navigateur)
@@ -473,6 +490,8 @@ grant execute on function public.podium()                    to anon, authentica
 grant execute on function public.my_role()          to authenticated;
 grant execute on function public.is_organizer()     to authenticated;
 grant execute on function public.is_juror()         to authenticated;
+grant execute on function public.notation_ouverte() to authenticated;
+grant execute on function public.galette_notable(uuid) to authenticated;
 grant execute on function public.jury_galettes()    to authenticated;
 grant execute on function public.classement()       to authenticated;
 grant execute on function public.admin_cancel(uuid) to authenticated;

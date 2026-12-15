@@ -76,7 +76,12 @@ $('fiches').addEventListener('submit', async (e) => {
   if (manquants.length) { err.textContent = `Choisissez une note ou « Non goûté » pour : ${manquants.join(', ')}.`; return; }
   err.textContent = '';
   const { error } = await supabase.from('scores').upsert(lignes, { onConflict: 'registration_id,juror_id,criterion' });
-  if (error) { err.textContent = 'Notes non enregistrées. Vérifiez la connexion et réessayez.'; return; }
+  if (error) {
+    err.textContent = error.code === '42501'
+      ? 'Notes refusées : le podium est publié (notation close) ou cette galette n\'est plus en concours.'
+      : 'Notes non enregistrées. Vérifiez la connexion et réessayez.';
+    return;
+  }
   lignes.forEach((l) => { (mesNotes[id] ||= {})[l.criterion] = l.value; });
   toast(`Notes de la galette n°${galettes.find((g) => g.registration_id === id).numero} enregistrées.`);
   afficher();
