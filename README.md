@@ -44,11 +44,27 @@ Les droits sont vérifiés **dans la base** (RLS Supabase et fonctions SQL), pas
 - Seuls les organisateurs voient les inscrits, le classement et le journal des e-mails.
 - Les inscriptions publiques sont fermées côté Supabase Auth.
 
-**Limites du prototype :** pas de limitation du nombre de requêtes au-delà de la règle des 30 secondes par adresse, pas d'audit de sécurité professionnel, projet Supabase gratuit mis en pause après 7 jours sans activité.
+### Audit de sécurité par une seconde IA (Codex, 15 décembre)
+
+Revue statique du dépôt, en lecture seule. **Aucune vulnérabilité critique relevée.** Les points forts cités : RLS sur toutes les tables, fonctions internes non exposées, échappement HTML, clé publique utilisée comme prévu, envoi d'e-mails réservé aux organisateurs côté serveur, verrou sur le décompte des places.
+
+| Recommandation | Décision | Raison |
+| --- | --- | --- |
+| Intégrité de la notation (galettes éligibles, clôture) | **Corrigé** | Les notes ne sont acceptées que sur des galettes confirmées et en concours, et sont verrouillées dès la publication du podium (`patch-audit.sql`, 3 tests ajoutés) |
+| Lien de désistement confidentiel | **Corrigé en partie** | `Referrer-Policy: no-referrer` et jeton retiré de la barre d'adresse après lecture. Expiration du jeton : production |
+| URL des e-mails et CORS fixés côté serveur | **Corrigé** | Secret `SITE_URL` dans l'Edge Function |
+| Version du SDK Supabase épinglée | **Corrigé** | `@supabase/supabase-js@2.120.0` |
+| Tester la matrice des droits | **Déjà fait** | 51 tests locaux par rôle + contrôles sur la base en ligne (`docs/VERIFICATIONS.md`) |
+| Anti-robot serveur (Turnstile), limitation par IP, double opt-in | Production | Utile avant une ouverture au public ; disproportionné pour la démo |
+| Réservation atomique et idempotence des e-mails, quota global | Production | Bouton désactivé pendant l'envoi, lots de 50 : risque de doublon faible en test |
+| Schéma privé pour les fonctions internes, `search_path` vide | Production | Fonctions déjà non exécutables par l'API ; durcissement supplémentaire |
+| Minimisation des colonnes chargées, exports, CSP | Production | Données fictives en démo |
+
+**Limites restantes du prototype :** protections anti-abus du formulaire limitées (champ piège, doublons, 30 secondes par adresse), pas d'audit professionnel ni de test d'intrusion, projet Supabase gratuit mis en pause après 7 jours sans activité.
 
 ## Vérifications
 
-`docs/VERIFICATIONS.md` donne le détail. En résumé : 47 tests automatiques de la base, rôle par rôle, tous réussis (`tests/db_tests.sh`), et les parcours testés dans un navigateur (inscription, erreurs, mineur, désistement, admin, jury, podium, CSV, mobile 360 px).
+`docs/VERIFICATIONS.md` donne le détail. En résumé : 51 tests automatiques de la base, rôle par rôle, tous réussis (`tests/db_tests.sh`), et les parcours testés dans un navigateur (inscription, erreurs, mineur, désistement, admin, jury, podium, CSV, mobile 360 px).
 
 ## Structure
 

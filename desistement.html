@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
   <title>Se désister · Concours de galettes · Le Four du Canal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +23,8 @@
     import { supabase, parseError, esc } from './assets/supabase.js';
     const zone = document.getElementById('zone');
     const token = new URLSearchParams(location.search).get('t');
+    // Le lien est confidentiel : on le retire de la barre d'adresse et de l'historique après lecture
+    if (token) history.replaceState(null, '', location.pathname);
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
     const message = (titre, texte) => { zone.innerHTML = `<h2>${titre}</h2><p>${texte}</p><a class="btn btn-ligne" href="index.html">Retour à la page du concours</a>`; };
