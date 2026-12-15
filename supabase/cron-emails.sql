@@ -5,8 +5,8 @@
 --   2. Le 6 janvier à 9 h (heure de Paris) : prépare le rappel J-3.
 -- N'efface aucune donnée. Peut être relancé sans risque.
 --
--- AVANT DE LANCER : remplacer COLLE_ICI_TON_CRON_SECRET (ligne 37) par
--- la même valeur que le secret CRON_SECRET de la fonction send-emails.
+-- AVANT DE LANCER : à la ligne 39, remplacer le texte en majuscules entre
+-- apostrophes par la même valeur que le secret CRON_SECRET de la fonction send-emails.
 -- =====================================================================
 
 -- Extensions nécessaires (tâches planifiées + appels HTTP depuis la base)
@@ -38,8 +38,8 @@ end $$;
 do $$
 declare v_secret text := 'COLLE_ICI_TON_CRON_SECRET';
 begin
-  if v_secret = 'COLLE_ICI_TON_CRON_SECRET' or length(v_secret) < 24 then
-    raise exception 'Remplace COLLE_ICI_TON_CRON_SECRET par ton secret (24 caractères minimum) avant de lancer le script.';
+  if v_secret = 'COLLE_ICI_' || 'TON_CRON_SECRET' or length(v_secret) < 24 then
+    raise exception 'Secret manquant : remplace le texte en majuscules de la ligne 39 par ton secret (24 caractères minimum).';
   end if;
   if exists (select 1 from vault.secrets where name = 'cron_secret') then
     perform vault.update_secret((select id from vault.secrets where name = 'cron_secret'), v_secret);

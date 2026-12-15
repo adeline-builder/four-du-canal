@@ -27,6 +27,10 @@ URL : https://four-du-canal.adeline-webmeup.workers.dev, base Supabase réelle.
 
 Panne trouvée et corrigée en ligne : la fonction d'envoi répondait 403. Le journal Supabase a montré que le rôle serveur (`service_role`) n'avait pas de droits sur les tables, puisque l'accès automatique avait été désactivé à la création du projet. Correction : droits ajoutés à `schema.sql`. Invisible en local, où ce rôle avait des droits par défaut.
 
+E-mails HTML avec bouton de désistement (version texte conservée en secours) : les 4 modèles ont été générés et vérifiés à l'écran sur ordinateur (640 px) et sur mobile (360 px). Un prénom contenant une balise HTML est affiché comme du texte, il n'est pas interprété.
+
+Panne n°2 (envoi automatique) : la tâche planifiée tournait chaque minute mais recevait `401 UNAUTHORIZED_NO_AUTH_HEADER`. Diagnostic par une requête sur `cron.job_run_details`, `net._http_response` et `email_log` : le réglage Verify JWT s'était réactivé au redéploiement. Correction : réglage désactivé, documenté dans `MISE-EN-LIGNE.md`.
+
 Test utilisateur : un mot de passe saisi dans le champ e-mail produisait un message trop vague. Correction : la page indique désormais que le premier champ attend une adresse e-mail (commit 2).
 
 ## Vérification 4 : audit par une seconde IA (Codex)

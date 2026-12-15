@@ -38,7 +38,7 @@ Si l'envoi renvoie une erreur 401 : dans les réglages de la fonction, désactiv
 
 1. Crée un secret aléatoire d'au moins 32 caractères, par exemple avec le générateur de ton gestionnaire de mots de passe, **sans espace ni apostrophe**. Ne le partage pas.
 2. **Edge Functions > Secrets** : ajoute `CRON_SECRET` = ce secret.
-3. **Edge Functions > send-emails > Code** : colle la dernière version de `supabase/functions/send-emails/index.ts`, puis **Deploy**.
+3. **Edge Functions > send-emails > Code** : colle la dernière version de `supabase/functions/send-emails/index.ts`, puis **Deploy**. **Après chaque déploiement, vérifie dans Settings que Verify JWT est désactivé** : un redéploiement depuis l'éditeur peut le réactiver, et la tâche planifiée est alors rejetée (`401 UNAUTHORIZED_NO_AUTH_HEADER`). La fonction contrôle elle-même ses appelants : le secret de la tâche, ou une organisatrice connectée.
 4. **SQL Editor** : ouvre `supabase/cron-emails.sql`, remplace `COLLE_ICI_TON_CRON_SECRET` par **le même secret**, puis **Run** sans rien sélectionner. Le résultat affiche 2 tâches actives : `envoi-emails` (toutes les minutes) et `rappel-j3` (6 janvier, 9 h à Paris).
 5. Test : inscris quelqu'un sur la page publique, attends une minute ; l'e-mail arrive dans la boîte de test et le journal indique « Test envoyé ».
 6. Suivi : **Integrations > Cron** (ou la table `cron.job_run_details`) montre l'historique des exécutions.

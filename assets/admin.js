@@ -202,7 +202,10 @@ async function chargerEmails() {
 
 function apercu(type, r, contexte) {
   const mail = renderEmail(type, r, SITE);
-  $('apercu').innerHTML = `<div class="carte" style="max-width:44rem"><p class="facultatif">${esc(contexte)}</p><p><strong>Objet : ${esc(mail.subject)}</strong></p><pre class="apercu">${esc(mail.text).replace(/(https?:\/\/\S+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</pre></div>`;
+  // Rendu de l'e-mail HTML dans un cadre isolé (sandbox) : aucun script, liens ouverts dans un nouvel onglet
+  $('apercu').innerHTML = `<div class="carte" style="max-width:44rem"><p class="facultatif">${esc(contexte)}</p><p><strong>Objet : ${esc(mail.subject)}</strong></p>
+    <iframe title="Aperçu de l'e-mail" sandbox="allow-popups allow-popups-to-escape-sandbox" style="width:100%;height:640px;border:2px solid var(--brume);border-radius:var(--r-petit);background:#F4F8F8"></iframe></div>`;
+  $('apercu').querySelector('iframe').srcdoc = mail.html;
   $('apercu').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
