@@ -135,15 +135,16 @@
         <div id="zone-formulaire">
           <form class="formulaire" id="form" novalidate>
             <div class="alerte alerte-erreur" id="erreur-globale" role="alert" hidden></div>
+            <p class="legende-requis">Les champs marqués d'un astérisque <span class="requis" aria-hidden="true">*</span> sont obligatoires.</p>
 
             <fieldset>
               <legend>Qui participe ?</legend>
               <div class="deux">
-                <div class="champ"><label for="first_name">Prénom du participant</label><input type="text" id="first_name" name="first_name" autocomplete="given-name" required maxlength="60"><span class="msg-erreur" id="err-first_name"></span></div>
-                <div class="champ"><label for="last_name">Nom du participant</label><input type="text" id="last_name" name="last_name" autocomplete="family-name" required maxlength="60"><span class="msg-erreur" id="err-last_name"></span></div>
+                <div class="champ"><label for="first_name">Prénom du participant <span class="requis" aria-hidden="true">*</span></label><input type="text" id="first_name" name="first_name" autocomplete="given-name" required maxlength="60"><span class="msg-erreur" id="err-first_name"></span></div>
+                <div class="champ"><label for="last_name">Nom du participant <span class="requis" aria-hidden="true">*</span></label><input type="text" id="last_name" name="last_name" autocomplete="family-name" required maxlength="60"><span class="msg-erreur" id="err-last_name"></span></div>
               </div>
               <div class="champ">
-                <label for="age">Âge le 9 janvier</label>
+                <label for="age">Âge le 9 janvier <span class="requis" aria-hidden="true">*</span></label>
                 <span class="aide" id="aide-age">À partir de 7 ans. Il détermine la catégorie.</span>
                 <input type="number" id="age" name="age" inputmode="numeric" min="7" max="120" required aria-describedby="aide-age categorie-info">
                 <span class="msg-erreur" id="err-age"></span>
@@ -151,15 +152,15 @@
               </div>
               <div class="mineur" id="bloc-parent" hidden>
                 <p>Le participant est mineur : c'est à vous, parent, de l'inscrire et de donner les autorisations.</p>
-                <div class="champ"><label for="parent_name">Votre nom et prénom (parent)</label><input type="text" id="parent_name" name="parent_name" autocomplete="name" maxlength="120"><span class="msg-erreur" id="err-parent_name"></span></div>
+                <div class="champ"><label for="parent_name">Votre nom et prénom (parent) <span class="requis" aria-hidden="true">*</span></label><input type="text" id="parent_name" name="parent_name" autocomplete="name" maxlength="120"><span class="msg-erreur" id="err-parent_name"></span></div>
               </div>
             </fieldset>
 
             <fieldset>
               <legend id="legend-contact">Comment vous joindre</legend>
               <div class="deux">
-                <div class="champ"><label for="email" id="label-email">Adresse e-mail</label><input type="email" id="email" name="email" autocomplete="email" required maxlength="254"><span class="msg-erreur" id="err-email"></span></div>
-                <div class="champ"><label for="phone" id="label-phone">Téléphone</label><input type="tel" id="phone" name="phone" autocomplete="tel" required placeholder="06 12 34 56 78"><span class="msg-erreur" id="err-phone"></span></div>
+                <div class="champ"><label for="email"><span id="label-email">Adresse e-mail</span> <span class="requis" aria-hidden="true">*</span></label><input type="email" id="email" name="email" autocomplete="email" required aria-required="true" maxlength="254"><span class="msg-erreur" id="err-email"></span></div>
+                <div class="champ"><label for="phone"><span id="label-phone">Téléphone</span> <span class="requis" aria-hidden="true">*</span></label><input type="tel" id="phone" name="phone" autocomplete="tel" required placeholder="06 12 34 56 78"><span class="msg-erreur" id="err-phone"></span></div>
               </div>
               <p class="mentions-form">Nous écrivons uniquement pour ce concours : confirmation, rappel trois jours avant et lien pour vous désister. Le téléphone sert à vous joindre le jour même.</p>
             </fieldset>
@@ -167,8 +168,8 @@
             <fieldset>
               <legend>Votre galette</legend>
               <div class="champ"><label for="galette_name">Son nom <span class="facultatif">(facultatif, vous pourrez le donner le jour J)</span></label><input type="text" id="galette_name" name="galette_name" maxlength="80" placeholder="Par exemple : Frangipane à l'orange"><span class="msg-erreur" id="err-galette_name"></span></div>
-              <div class="champ" id="champ-noix" role="radiogroup" aria-labelledby="label-noix" aria-describedby="aide-noix">
-                <span class="label" id="label-noix">Contiendra-t-elle des fruits à coque ?</span>
+              <div class="champ" id="champ-noix" role="radiogroup" aria-required="true" aria-labelledby="label-noix" aria-describedby="aide-noix">
+                <span class="label" id="label-noix">Contiendra-t-elle des fruits à coque ? <span class="requis" aria-hidden="true">*</span></span>
                 <span class="aide" id="aide-noix">Amandes (frangipane), noisettes, pistaches… Une personne du jury y est allergique.</span>
                 <div class="choix">
                   <label><input type="radio" name="contains_nuts" value="true"> Oui</label>
@@ -190,7 +191,7 @@
                   <label><input type="radio" name="deja_client" value="non"> Pas encore</label>
                 </div>
               </div>
-              <div class="case" id="bloc-reglement" hidden><input type="checkbox" id="accept_reglement" name="accept_reglement"><label for="accept_reglement">J'ai lu et j'accepte <a id="lien-reglement" href="#" target="_blank" rel="noopener">le règlement du concours</a>.</label></div>
+              <div class="case" id="bloc-reglement" hidden><input type="checkbox" id="accept_reglement" name="accept_reglement"><label for="accept_reglement">J'ai lu et j'accepte <a id="lien-reglement" href="#" target="_blank" rel="noopener">le règlement du concours</a>. <span class="requis" aria-hidden="true">*</span></label></div>
               <span class="msg-erreur" id="err-accept_reglement"></span>
             </fieldset>
 

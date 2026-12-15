@@ -29,6 +29,7 @@ async function chargerInfos() {
 
   if (data.reglement_url) {
     $('bloc-reglement').hidden = false;
+    $('accept_reglement').required = true;
     $('lien-reglement').href = data.reglement_url;
   }
   if (data.podium_publie) chargerPodium();

@@ -31,6 +31,8 @@ E-mails HTML avec bouton de désistement (version texte conservée en secours) :
 
 Panne n°2 (envoi automatique) : la tâche planifiée tournait chaque minute mais recevait `401 UNAUTHORIZED_NO_AUTH_HEADER`. Diagnostic par une requête sur `cron.job_run_details`, `net._http_response` et `email_log` : le réglage Verify JWT s'était réactivé au redéploiement. Correction : réglage désactivé, documenté dans `MISE-EN-LIGNE.md`.
 
+Revue du formulaire (module « Textes, formulaires et erreurs ») : les champs obligatoires n'étaient pas signalés. Correction : astérisque sur chaque champ obligatoire, légende en tête de formulaire, mention « facultatif » conservée, attributs `required` et `aria-required` pour les lecteurs d'écran. Parcours d'inscription d'un mineur retesté.
+
 Test utilisateur : un mot de passe saisi dans le champ e-mail produisait un message trop vague. Correction : la page indique désormais que le premier champ attend une adresse e-mail (commit 2).
 
 ## Vérification 4 : audit par une seconde IA (Codex)

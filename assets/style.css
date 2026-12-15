@@ -239,3 +239,5 @@ body.large td { font-size: .92rem; }
 .entete .wrap { flex-wrap: wrap; }
 .entete nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .toast { width: max-content; max-width: calc(100% - 2rem); text-align: center; }
+.requis { color: var(--feve); font-weight: 700; }
+.legende-requis { font-size: .95rem; color: #3F5C61; margin-bottom: 1.5rem; }
