@@ -4,9 +4,8 @@
 -- est réglée à 12, et des notes pour simuler la fin du concours.
 -- À lancer APRÈS comptes-demo.sql. Efface les inscriptions existantes.
 -- =====================================================================
-delete from public.email_log;
-delete from public.scores;
-delete from public.registrations;
+-- Vide les tables et remet les numéros de galettes à 1
+truncate public.email_log, public.scores, public.registrations restart identity;
 update public.settings set capacity = 12, podium_publie = false;
 
 insert into public.registrations

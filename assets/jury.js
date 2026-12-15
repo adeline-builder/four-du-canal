@@ -34,7 +34,7 @@ function afficher() {
   const liste = galettes.filter((g) => (!cat || g.category === cat) && (!aNoter || !estNotee(g.registration_id)));
   const faites = galettes.filter((g) => estNotee(g.registration_id)).length;
   $('avancement').textContent = `${faites} galette${faites > 1 ? 's' : ''} notée${faites > 1 ? 's' : ''} sur ${galettes.length}`;
-  $('fiches').innerHTML = liste.length ? liste.map(fiche).join('') : '<p>Aucune galette à afficher pour ces filtres.</p>';
+  $('fiches').innerHTML = liste.length ? liste.map(fiche).join('') : (galettes.length ? '<p>Aucune galette à afficher pour ces filtres.</p>' : '<p>Aucune galette pointée présente pour l\'instant. Elles apparaîtront dès que l\'organisatrice les aura pointées à leur arrivée.</p>');
 }
 
 function options(valeur, defini) {
@@ -78,7 +78,7 @@ $('fiches').addEventListener('submit', async (e) => {
   const { error } = await supabase.from('scores').upsert(lignes, { onConflict: 'registration_id,juror_id,criterion' });
   if (error) {
     err.textContent = error.code === '42501'
-      ? 'Notes refusées : le podium est publié (notation close) ou cette galette n\'est plus en concours.'
+      ? 'Notes refusées : le podium est publié (notation close), ou cette galette n\'est plus en concours ou n\'est plus pointée présente.'
       : 'Notes non enregistrées. Vérifiez la connexion et réessayez.';
     return;
   }

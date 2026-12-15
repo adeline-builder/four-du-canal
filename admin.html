@@ -44,11 +44,12 @@
 
         <!-- CLASSEMENT -->
         <section id="onglet-classement" role="tabpanel" hidden style="padding:0">
-          <p>Note finale = (2 × goût + aspect + technique + originalité) / 5. Chaque critère est la moyenne des jurés qui l'ont noté. En cas d'égalité, la meilleure moyenne de goût passe devant ; sinon, tirage au sort à la fève.</p>
+          <p>Note finale = (2 × goût + aspect + technique + originalité) / 5. Chaque critère est la moyenne des jurés qui l'ont noté. En cas d'égalité, la meilleure moyenne de goût passe devant ; sinon, tirage au sort à la fève. Seules les galettes pointées « Présent » sont classées. Le podium ne peut être publié que lorsque chaque galette présente a la fiche complète de chaque juré et que les égalités du podium sont départagées.</p>
           <div class="barre-outils">
             <button class="btn btn-petit" id="publier"></button>
             <button class="btn btn-ligne btn-petit" id="rafraichir">Actualiser</button>
           </div>
+          <div class="alerte alerte-erreur" id="err-publier" role="alert" hidden></div>
           <div id="classement"></div>
         </section>
 

@@ -43,6 +43,8 @@ check "T7 lien réutilisé refusé"             'deja_desiste'          "$(anon 
 check "T7 lien inconnu refusé"               'introuvable'           "$(anon "select cancel_by_token(gen_random_uuid());")"
 
 echo "--- T8 / T9 : droits d'accès"
+check "Jury : aucune galette tant que personne n'est pointé présent" '^0$' "$(user $KARIM "select count(*) from jury_galettes();")"
+$P -c "update registrations set present = true where status = 'confirme';"
 check "T8 anonyme : lecture des inscriptions refusée" 'permission denied' "$(anon "select * from registrations;")"
 check "T8 anonyme : classement refusé"       'permission denied'     "$(anon "select * from classement();")"
 check "T8 compte sans rôle : 0 inscription visible" '^0$'            "$(user $INTRUS "select count(*) from registrations;")"
@@ -52,6 +54,7 @@ check "T9 juré : classement refusé"          'acces_refuse'          "$(user $
 check "Organisatrice : voit toutes les inscriptions" '^4$'           "$(user $ORG "select count(*) from registrations;")"
 
 echo "--- T10 / T11 : notes et classement"
+$P -c "update registrations set present = true where status = 'confirme';"
 LEA=$($P -c "select id from registrations where email='lea@test.fr';")
 INES=$($P -c "select id from registrations where email='ines@test.fr';")
 note() { # juré, inscription, goût, aspect, technique, originalité (NULL possible)
@@ -69,6 +72,11 @@ check "T10 exemple de la note : 7,60 / 10"   '^7\.60$'               "$(user $OR
 $P -c "$(note $ORG $INES 8 7 6 9)" >/dev/null
 $P -c "$(note $KARIM $INES 8 7 6 9)" >/dev/null
 check "T11 égalité parfaite : ex aequo signalé" '^true\|1$'             "$(user $ORG "select ex_aequo::text || '|' || rang from classement() where registration_id='$INES';")"
+$P -c "update registrations set tirage_ordre = 1 where id in ('$INES','$LEA');"
+check "Tirage en double (1 et 1) : égalité maintenue" '^true\|1 true\|1$' "$(user $ORG "select string_agg(ex_aequo::text || '|' || rang, ' ' order by numero) from classement() where category='adultes';")"
+$P -c "update registrations set tirage_ordre = 3 where id='$LEA';"
+check "Tirage incomplet (1 et 3) : égalité maintenue" '^true\|1 true\|1$' "$(user $ORG "select string_agg(ex_aequo::text || '|' || rang, ' ' order by numero) from classement() where category='adultes';")"
+check "Tirage invalide (0) refusé par la base" 'check constraint' "update registrations set tirage_ordre = 0 where id='$LEA';"
 $P -c "update registrations set tirage_ordre = 1 where id='$INES'; update registrations set tirage_ordre = 2 where id='$LEA';"
 check "T11 après tirage à la fève : Inès 1re, Léa 2e" '^false\|1 false\|2$'  "$(user $ORG "select string_agg(ex_aequo::text || '|' || rang, ' ' order by rang) from classement() where category='adultes';")"
 check "Galette sans aucune note : non classée" '^false$'               "$(user $ORG "select complete::text from classement() where category='enfants';")"
@@ -77,7 +85,13 @@ check "Hors concours : retiré du classement" '^0$'                   "$(user $O
 
 echo "--- T12 : podium"
 check "T12 podium invisible avant publication" '^$'                  "$(anon "select podium();")"
-$P -c "update settings set podium_publie = true;"
+check "Publication refusée : fiche manquante d'un juré" 'Publication impossible.*Mme Dubois' "$(user $ORG "update settings set podium_publie = true;")"
+check "Contrôle consultable avant publication" 'fiche incomplète' "$(user $ORG "select controle_publication();")"
+$P -c "$(note $DUBOIS $INES NULL 7 6 9)" >/dev/null
+$P -c "update registrations set tirage_ordre = null where id='$LEA';"
+check "Publication refusée : égalité non départagée" 'Égalité non départagée' "$(user $ORG "update settings set podium_publie = true;")"
+$P -c "update registrations set tirage_ordre = 2 where id='$LEA';"
+check "Publication acceptée quand tout est complet" '^$' "$(user $ORG "update settings set podium_publie = true;")"
 check "T12 podium publié : prénom + initiale, sans note" '"nom": "Inès R\.".*"rang": 1' "$(anon "select podium();")"
 check "T12 podium : aucune note exposée"     '^0$'                   "$(anon "select count(*) from jsonb_array_elements(podium()) e where e ? 'note_finale' or e ? 'gout';")"
 
@@ -89,6 +103,13 @@ $P -c "update settings set podium_publie = false;"
 PAUL=$($P -c "select id from registrations where email='paul@test.fr';")
 check "Notes refusées sur une galette désistée" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$PAUL','$KARIM','gout',5);")"
 check "Notes acceptées à nouveau après retrait du podium" '^$' "$(user $KARIM "update scores set value = 7 where juror_id='$KARIM' and criterion='aspect' and registration_id='$LEA';")"
+
+echo "--- Présence"
+$P -c "update settings set podium_publie = false; update registrations set present = false where id='$INES';"
+check "Galette non pointée présente : invisible du jury" '^0$' "$(user $KARIM "select count(*) from jury_galettes() where registration_id='$INES';")"
+check "Galette non pointée présente : non classée" '^0$' "$(user $ORG "select count(*) from classement() where registration_id='$INES';")"
+check "Galette non pointée présente : notes refusées" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$INES','$KARIM','aspect',5) on conflict (registration_id, juror_id, criterion) do update set value = excluded.value;")"
+$P -c "update registrations set present = true where id='$INES';"
 
 echo "--- Autres"
 check "Juré : ne peut pas modifier les réglages" '^0$|UPDATE 0'      "$(user $KARIM "with u as (update settings set capacity = 99 returning 1) select count(*) from u;")"

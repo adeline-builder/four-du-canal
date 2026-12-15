@@ -11,7 +11,7 @@ Prototype réalisé pour le cas pratique Uncode School « Le Four du Canal ». *
 | Désistement (`desistement.html`) | Fonctionnel | Lien personnel ; la place passe au premier de la liste d'attente |
 | Espace organisateurs (`admin.html`) | Fonctionnel | Inscrits, pointage, hors concours, désistement, export CSV, classement, podium, réglages |
 | Espace jury (`jury.html`) | Fonctionnel | Notation à l'aveugle (numéro, galette, allergènes), « non goûté » possible |
-| Classement | Fonctionnel | Calculé par la base : goût ×2, moyenne des jurés ayant noté, ex aequo signalés |
+| Classement | Fonctionnel | Calculé par la base pour les galettes pointées présentes : goût ×2, moyenne des jurés ayant noté, ex aequo départagés par un tirage complet. Podium publiable seulement quand toutes les fiches sont complètes |
 | E-mails | **Environnement de test, envoi automatique** | File d'envoi (`email_log`) traitée toutes les minutes par une tâche planifiée, rappel J-3 programmé le 6 janvier à 9 h ; bouton d'envoi immédiat en secours. L'envoi part vers **une seule adresse de test** via Resend. Aucun participant ne reçoit d'e-mail |
 | Repli jour J | Fourni | `docs/grille-repli-jour-J.xlsx` applique la même formule |
 
@@ -54,7 +54,7 @@ Revue statique du dépôt, en lecture seule. **Aucune vulnérabilité critique r
 | Lien de désistement confidentiel | **Corrigé en partie** | `Referrer-Policy: no-referrer` et jeton retiré de la barre d'adresse après lecture. Expiration du jeton : production |
 | URL des e-mails et CORS fixés côté serveur | **Corrigé** | Secret `SITE_URL` dans l'Edge Function |
 | Version du SDK Supabase épinglée | **Corrigé** | `@supabase/supabase-js@2.120.0` |
-| Tester la matrice des droits | **Déjà fait** | 51 tests locaux par rôle + contrôles sur la base en ligne (`docs/VERIFICATIONS.md`) |
+| Tester la matrice des droits | **Déjà fait** | 62 tests locaux par rôle + contrôles sur la base en ligne (`docs/VERIFICATIONS.md`) |
 | Anti-robot serveur (Turnstile), limitation par IP, double opt-in | Production | Utile avant une ouverture au public ; disproportionné pour la démo |
 | Réservation atomique et idempotence des e-mails, quota global | Production | Bouton désactivé pendant l'envoi, lots de 50 : risque de doublon faible en test |
 | Schéma privé pour les fonctions internes, `search_path` vide | Production | Fonctions déjà non exécutables par l'API ; durcissement supplémentaire |
@@ -64,7 +64,7 @@ Revue statique du dépôt, en lecture seule. **Aucune vulnérabilité critique r
 
 ## Vérifications
 
-`docs/VERIFICATIONS.md` donne le détail. En résumé : 51 tests automatiques de la base, rôle par rôle, tous réussis (`tests/db_tests.sh`), et les parcours testés dans un navigateur (inscription, erreurs, mineur, désistement, admin, jury, podium, CSV, mobile 360 px).
+`docs/VERIFICATIONS.md` donne le détail. En résumé : 62 tests automatiques de la base, rôle par rôle, tous réussis (`tests/db_tests.sh`), et les parcours testés dans un navigateur (inscription, erreurs, mineur, désistement, admin, jury, podium, CSV, mobile 360 px).
 
 ## Structure
 

@@ -119,19 +119,39 @@ $('export').onclick = () => {
 
 // ---------- CLASSEMENT ----------
 async function chargerClassement() {
-  const [{ data, error }, s] = await Promise.all([
+  const [{ data, error }, s, ins] = await Promise.all([
     supabase.rpc('classement'),
     supabase.from('settings').select('*').eq('id', 1).single(),
+    supabase.from('registrations').select('numero, first_name, last_name, category, status, hors_concours, present').order('numero'),
   ]);
   if (error) { toast(parseError(error).form); return; }
   reglages = s.data;
   dernierClassement = data;
+  $('err-publier').hidden = true;
   $('publier').textContent = reglages.podium_publie ? 'Retirer le podium de la page publique' : 'Publier le podium sur la page publique';
   $('publier').className = reglages.podium_publie ? 'btn btn-danger btn-petit' : 'btn btn-petit';
   const n = (v) => (v === null ? '-' : Number(v).toFixed(2).replace('.', ','));
+  const rang = (k) => (k === 1 ? '1er' : `${k}e`);
+  // Groupes d'égalité parfaite (même note finale, même goût) dans une catégorie
+  const cle = (r) => `${r.category}|${r.note_finale}|${r.gout}`;
+  const taille = {};
+  data.filter((r) => r.complete).forEach((r) => { taille[cle(r)] = (taille[cle(r)] || 0) + 1; });
+  const tirageEntame = (r) => data.some((x) => x.complete && cle(x) === cle(r) && x.tirage_ordre !== null);
+  const egalite = (r) => {
+    const t = taille[cle(r)] || 1;
+    if (t < 2) return '';
+    const opts = ['<option value="">Choisir</option>'];
+    for (let k = 1; k <= t; k += 1) opts.push(`<option value="${k}" ${r.tirage_ordre === k ? 'selected' : ''}>${rang(k)}</option>`);
+    const etat = r.ex_aequo
+      ? `<span class="pastille p-exaequo">${tirageEntame(r) ? 'Ordre du tirage incomplet ou en double' : 'Ex aequo : tirage à la fève'}</span><br>`
+      : '<span class="pastille p-confirme">Départagé par tirage</span><br>';
+    return `${etat}<label class="facultatif">Place au tirage (${t} ex aequo) <select data-tirage="${r.registration_id}" style="min-height:2.25rem;width:auto" ${reglages.podium_publie ? 'disabled title="Retirez le podium pour modifier le tirage"' : ''}>${opts.join('')}</select></label>`;
+  };
+  const absentes = (cat) => (ins.data || []).filter((r) => r.category === cat && r.status === 'confirme' && !r.hors_concours && !r.present);
   const bloc = (cat, titre) => {
     const classes = data.filter((r) => r.category === cat && r.complete);
     const incompletes = data.filter((r) => r.category === cat && !r.complete);
+    const abs = absentes(cat);
     return `<h2>${titre}</h2>
       <div class="tableau-scroll"><table>
         <thead><tr><th class="num">Rang</th><th class="num">N°</th><th>Participant</th><th>Galette</th><th class="num">Goût ×2</th><th class="num">Aspect</th><th class="num">Technique</th><th class="num">Originalité</th><th class="num">Note /10</th><th class="num">Jurés</th><th>Égalité</th></tr></thead>
@@ -140,10 +160,11 @@ async function chargerClassement() {
           <td>${esc(r.first_name)} ${esc(r.last_name)}</td><td>${esc(r.galette_name) || '-'}</td>
           <td class="num">${n(r.gout)}</td><td class="num">${n(r.aspect)}</td><td class="num">${n(r.technique)}</td><td class="num">${n(r.originalite)}</td>
           <td class="num"><strong>${n(r.note_finale)}</strong></td><td class="num">${r.nb_jures}</td>
-          <td>${r.ex_aequo || r.tirage_ordre !== null ? `${r.ex_aequo ? '<span class="pastille p-exaequo">Ex aequo : tirage à la fève</span><br>' : ''}<label class="facultatif">Ordre après tirage <input type="number" min="1" max="9" style="max-width:4.5rem;min-height:2.25rem" data-tirage="${r.registration_id}" value="${r.tirage_ordre ?? ''}"></label>` : ''}</td>
-        </tr>`).join('') : '<tr><td colspan="11">Aucune galette entièrement notée pour l\'instant.</td></tr>'}</tbody>
+          <td>${egalite(r)}</td>
+        </tr>`).join('') : '<tr><td colspan="11">Aucune galette présente entièrement notée pour l\'instant.</td></tr>'}</tbody>
       </table></div>
-      ${incompletes.length ? `<p class="mentions-form" style="margin-top:.6rem">Non classées, notation incomplète : ${incompletes.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}`;
+      ${incompletes.length ? `<p class="msg-erreur" style="margin-top:.6rem">Présentes mais notation incomplète (bloque la publication) : ${incompletes.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}
+      ${abs.length ? `<p class="mentions-form" style="margin-top:.4rem">Non pointées présentes, donc considérées absentes et non classées : ${abs.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}`;
   };
   $('classement').innerHTML = bloc('enfants', 'Enfants') + bloc('adultes', 'Adultes');
 }
@@ -160,12 +181,22 @@ $('classement').addEventListener('change', async (e) => {
 
 $('publier').onclick = async () => {
   const publier = !reglages.podium_publie;
-  const egalites = dernierClassement.filter((r) => r.ex_aequo && r.rang <= 3);
-  const avert = egalites.length ? `\n\nAttention : ${egalites.length} galettes sont encore ex aequo sur le podium. Faites le tirage à la fève et saisissez l'ordre avant de publier.` : '';
-  if (publier && !confirm(`Publier le podium (3 premiers par catégorie, prénom et initiale) sur la page publique ?${avert}`)) return;
+  const err = $('err-publier');
+  err.hidden = true;
+  if (publier) {
+    // Vérification préalable : la base refuserait de toute façon, mais on explique pourquoi
+    const { data: pb, error: e1 } = await supabase.rpc('controle_publication');
+    if (e1) { toast(parseError(e1).form); return; }
+    if (pb && pb.length) {
+      err.innerHTML = `<strong>Le podium ne peut pas encore être publié :</strong><ul>${pb.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      err.hidden = false;
+      return;
+    }
+    if (!confirm('Publier le podium (3 premiers par catégorie, prénom et initiale) sur la page publique ? Les notes du jury seront alors verrouillées.')) return;
+  }
   const { error } = await supabase.from('settings').update({ podium_publie: publier, updated_at: new Date().toISOString() }).eq('id', 1);
-  if (error) { toast('Action non enregistrée.'); return; }
-  toast(publier ? 'Podium publié sur la page du concours.' : 'Podium retiré de la page publique.');
+  if (error) { err.textContent = parseError(error).form; err.hidden = false; return; }
+  toast(publier ? 'Podium publié sur la page du concours. Notes verrouillées.' : 'Podium retiré de la page publique. Notes de nouveau modifiables.');
   chargerClassement();
 };
 $('rafraichir').onclick = chargerClassement;

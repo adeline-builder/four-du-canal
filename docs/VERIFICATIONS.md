@@ -39,7 +39,16 @@ Test utilisateur : un mot de passe saisi dans le champ e-mail produisait un mess
 
 Revue statique du dépôt par Codex, qui n'a pas écrit le code. Aucune vulnérabilité critique. Ses recommandations ont été triées une à une (tableau dans le README) : 4 corrigées, 1 déjà couverte par les tests, les autres reportées à une mise en production avec la raison. Correctif principal : notes verrouillées dès la publication du podium et refusées sur une galette désistée ou hors concours.
 
-## Tests automatiques de la base : 51 réussis sur 51
+## Vérification 5 : test utilisateur du classement (15 décembre)
+
+Deux défauts trouvés en testant l'espace organisateurs :
+
+| Défaut constaté | Correction | Test |
+| --- | --- | --- |
+| Ordre du tirage libre : « 1 et 3 » ou « 1 et 1 » levaient l'égalité | Choix limité à 1er, 2e… selon le nombre d'ex aequo ; égalité levée seulement si l'ordre est complet et sans doublon ; valeur hors 1 à 50 refusée par la base ; tirage verrouillé une fois le podium publié | 3 tests SQL + test navigateur |
+| Podium publiable avec des galettes non notées | La case « Présent » fait foi : seules les galettes présentes sont vues par le jury et classées. Publication refusée par la base tant qu'une galette présente n'a pas la fiche complète de chaque juré, ou qu'une égalité du podium n'est pas départagée ; le message dit quoi faire | 8 tests SQL + test navigateur |
+
+## Tests automatiques de la base : 62 réussis sur 62
 
 Script : `tests/db_tests.sh`.
 
@@ -50,6 +59,7 @@ Script : `tests/db_tests.sh`.
 - Classement : 7,60, ex aequo, tirage, galette sans note non classée, hors concours retiré.
 - Podium : invisible avant publication, puis prénom + initiale, sans aucune note.
 - Rappel J-3 : mis en file une seule fois par personne.
+- Classement et publication : tirage en double ou incomplet, publication refusée (fiche manquante, égalité), acceptée quand tout est complet ; galette non pointée présente invisible du jury, non classée, non notable.
 - Intégrité de la notation (après audit) : notes refusées une fois le podium publié, refusées sur une galette désistée, acceptées de nouveau si le podium est retiré.
 
 ## Parcours testés dans le navigateur
