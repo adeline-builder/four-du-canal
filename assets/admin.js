@@ -51,7 +51,9 @@ function afficherCompteurs() {
     <span>Confirmés : ${n((r) => r.status === 'confirme')} / ${reglages?.capacity ?? '?'}</span>
     <span>Liste d'attente : ${n((r) => r.status === 'attente')}</span>
     <span>Désistés : ${n((r) => r.status === 'desiste')}</span>
-    <span>Présents : ${n((r) => r.present)}</span>
+    <span>Présentes : ${n((r) => r.present === true)}</span>
+    <span>Absentes : ${n((r) => r.present === false && r.status === 'confirme')}</span>
+    <span${n((r) => r.status === 'confirme' && !r.hors_concours && r.present === null) ? ' class="msg-erreur" style="display:inline;margin:0"' : ''}>À pointer : ${n((r) => r.status === 'confirme' && !r.hors_concours && r.present === null)}</span>
     <span>Nouveaux visages : ${reponses.length ? Math.round((100 * nouveaux) / reponses.length) + ' %' : '-'} <span class="facultatif">(${nouveaux} sur ${reponses.length} réponses)</span></span>`;
 }
 
@@ -60,7 +62,7 @@ function afficherInscrits() {
   const st = $('f-statut').value;
   const liste = inscrits.filter((r) => (!cat || r.category === cat) && (!st || r.status === st));
   $('table-inscrits').innerHTML = `
-    <thead><tr><th class="num">N°</th><th>Participant</th><th>Contact</th><th>Galette</th><th>Accords</th><th>Statut</th><th>Présent</th><th>Hors concours</th><th>Action</th></tr></thead>
+    <thead><tr><th class="num">N°</th><th>Participant</th><th>Contact</th><th>Galette</th><th>Accords</th><th>Statut</th><th>Pointage</th><th>Hors concours</th><th>Action</th></tr></thead>
     <tbody>${liste.length ? liste.map(ligne).join('') : '<tr><td colspan="9">Aucune inscription pour ces filtres.</td></tr>'}</tbody>`;
 }
 
@@ -73,7 +75,11 @@ function ligne(r) {
     <td>${esc(r.galette_name) || '<span class="facultatif">Sans nom</span>'}${r.contains_nuts ? '<br><span class="pastille p-noix">Fruits à coque</span>' : ''}${r.allergens ? `<br><span class="facultatif">${esc(r.allergens)}</span>` : ''}</td>
     <td>Photo : ${r.consent_image ? 'oui' : 'non'}<br>Infos : ${r.consent_news ? 'oui' : 'non'}</td>
     <td><span class="pastille p-${r.status}">${statutTxt[r.status]}${r.rang_attente ? ` n°${r.rang_attente}` : ''}</span></td>
-    <td><input type="checkbox" aria-label="Présent : ${esc(r.first_name)}" data-champ="present" data-id="${r.id}" ${r.present ? 'checked' : ''} ${inactif ? 'disabled' : ''}></td>
+    <td>${r.status === 'confirme' ? `<select aria-label="Pointage : ${esc(r.first_name)}" data-champ="present" data-id="${r.id}" class="pointage ${r.present === null && !r.hors_concours ? 'a-pointer' : ''}" style="min-height:2.25rem;width:auto">
+      <option value="" ${r.present === null ? 'selected' : ''}>À pointer</option>
+      <option value="true" ${r.present === true ? 'selected' : ''}>Présente</option>
+      <option value="false" ${r.present === false ? 'selected' : ''}>Absente</option>
+    </select>` : '<span class="facultatif">-</span>'}</td>
     <td><input type="checkbox" aria-label="Hors concours : ${esc(r.first_name)}" data-champ="hors_concours" data-id="${r.id}" ${r.hors_concours ? 'checked' : ''} ${inactif ? 'disabled' : ''}></td>
     <td>${inactif ? '' : `<button class="btn btn-danger btn-petit" data-desister="${r.id}" data-nom="${esc(r.first_name)} ${esc(r.last_name)}">Désister</button>`}</td>
   </tr>`;
@@ -83,14 +89,19 @@ $('f-cat').onchange = afficherInscrits;
 $('f-statut').onchange = afficherInscrits;
 
 $('table-inscrits').addEventListener('change', async (e) => {
-  const cb = e.target.closest('input[data-champ]');
-  if (!cb) return;
-  const { error } = await supabase.from('registrations').update({ [cb.dataset.champ]: cb.checked }).eq('id', cb.dataset.id);
-  if (error) { cb.checked = !cb.checked; toast('Modification non enregistrée.'); return; }
-  const r = inscrits.find((x) => x.id === cb.dataset.id);
-  r[cb.dataset.champ] = cb.checked;
+  const el = e.target.closest('[data-champ]');
+  if (!el) return;
+  const champ = el.dataset.champ;
+  const valeur = el.tagName === 'SELECT' ? (el.value === '' ? null : el.value === 'true') : el.checked;
+  const { error } = await supabase.from('registrations').update({ [champ]: valeur }).eq('id', el.dataset.id);
+  if (error) { toast('Modification non enregistrée.'); chargerInscrits(); return; }
+  const r = inscrits.find((x) => x.id === el.dataset.id);
+  r[champ] = valeur;
   afficherCompteurs();
-  toast(cb.dataset.champ === 'present' ? (cb.checked ? 'Présence enregistrée.' : 'Présence retirée.') : (cb.checked ? 'Galette mise hors concours.' : 'Galette remise en concours.'));
+  afficherInscrits();
+  toast(champ === 'present'
+    ? (valeur === true ? 'Galette pointée présente.' : valeur === false ? 'Galette pointée absente.' : 'Pointage retiré.')
+    : (valeur ? 'Galette mise hors concours.' : 'Galette remise en concours.'));
 });
 
 $('table-inscrits').addEventListener('click', async (e) => {
@@ -107,10 +118,10 @@ $('table-inscrits').addEventListener('click', async (e) => {
 $('export').onclick = () => {
   const cols = [['numero', 'N°'], ['first_name', 'Prénom'], ['last_name', 'Nom'], ['age', 'Âge'], ['category', 'Catégorie'], ['parent_name', 'Parent'],
     ['email', 'E-mail'], ['phone', 'Téléphone'], ['galette_name', 'Galette'], ['contains_nuts', 'Fruits à coque'], ['allergens', 'Allergènes'],
-    ['consent_image', 'Photo'], ['consent_news', 'Prochains événements'], ['status', 'Statut'], ['present', 'Présent'], ['hors_concours', 'Hors concours']];
-  const val = (v) => (v === true ? 'oui' : v === false ? 'non' : v ?? '');
-  const cell = (v) => `"${String(val(v)).replace(/"/g, '""')}"`;
-  const lignes = [cols.map((c) => cell(c[1])).join(';'), ...inscrits.map((r) => cols.map((c) => cell(r[c[0]])).join(';'))];
+    ['consent_image', 'Photo'], ['consent_news', 'Prochains événements'], ['status', 'Statut'], ['present', 'Pointage'], ['hors_concours', 'Hors concours']];
+  const val = (v, col) => (col === 'present' ? (v === true ? 'présente' : v === false ? 'absente' : 'à pointer') : v === true ? 'oui' : v === false ? 'non' : v ?? '');
+  const cell = (v, col) => `"${String(val(v, col)).replace(/"/g, '""')}"`;
+  const lignes = [cols.map((c) => cell(c[1])).join(';'), ...inscrits.map((r) => cols.map((c) => cell(r[c[0]], c[0])).join(';'))];
   const blob = new Blob(['﻿' + lignes.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `inscrits-concours-galettes-${new Date().toISOString().slice(0, 10)}.csv` });
   a.click();
@@ -147,7 +158,8 @@ async function chargerClassement() {
       : '<span class="pastille p-confirme">Départagé par tirage</span><br>';
     return `${etat}<label class="facultatif">Place au tirage (${t} ex aequo) <select data-tirage="${r.registration_id}" style="min-height:2.25rem;width:auto" ${reglages.podium_publie ? 'disabled title="Retirez le podium pour modifier le tirage"' : ''}>${opts.join('')}</select></label>`;
   };
-  const absentes = (cat) => (ins.data || []).filter((r) => r.category === cat && r.status === 'confirme' && !r.hors_concours && !r.present);
+  const absentes = (cat) => (ins.data || []).filter((r) => r.category === cat && r.status === 'confirme' && !r.hors_concours && r.present === false);
+  const aPointer = (cat) => (ins.data || []).filter((r) => r.category === cat && r.status === 'confirme' && !r.hors_concours && r.present === null);
   const bloc = (cat, titre) => {
     const classes = data.filter((r) => r.category === cat && r.complete);
     const incompletes = data.filter((r) => r.category === cat && !r.complete);
@@ -164,7 +176,8 @@ async function chargerClassement() {
         </tr>`).join('') : '<tr><td colspan="11">Aucune galette présente entièrement notée pour l\'instant.</td></tr>'}</tbody>
       </table></div>
       ${incompletes.length ? `<p class="msg-erreur" style="margin-top:.6rem">Présentes mais notation incomplète (bloque la publication) : ${incompletes.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}
-      ${abs.length ? `<p class="mentions-form" style="margin-top:.4rem">Non pointées présentes, donc considérées absentes et non classées : ${abs.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}`;
+      ${aPointer(cat).length ? `<p class="msg-erreur" style="margin-top:.4rem">À pointer Présente ou Absente (bloque la publication) : ${aPointer(cat).map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}
+      ${abs.length ? `<p class="mentions-form" style="margin-top:.4rem">Absentes, non classées : ${abs.map((r) => `n°${r.numero} ${esc(r.first_name)}`).join(', ')}.</p>` : ''}`;
   };
   $('classement').innerHTML = bloc('enfants', 'Enfants') + bloc('adultes', 'Adultes');
 }

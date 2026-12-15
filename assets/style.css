@@ -241,3 +241,4 @@ body.large td { font-size: .92rem; }
 .toast { width: max-content; max-width: calc(100% - 2rem); text-align: center; }
 .requis { color: var(--feve); font-weight: 700; }
 .legende-requis { font-size: .95rem; color: #3F5C61; margin-bottom: 1.5rem; }
+.pointage.a-pointer { border-color: var(--feve); background: #FBE9E7; }

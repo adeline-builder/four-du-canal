@@ -27,7 +27,9 @@ values
   ('Thomas',  'Girard',  30, 'adultes', 'thomas.g@exemple.fr',     '0640404040', null,          'Marron-chocolat',       true,  null,               true,  false, 'non', 'attente',  now() - interval '12 hours'),
   ('Camille', 'Lambert', 27, 'adultes', 'camille.l@exemple.fr',    '0650505050', null,          null,                    false, null,               false, false, 'non', 'attente',  now() - interval '6 hours');
 
-update public.registrations set present = true where status = 'confirme' and first_name <> 'Nadia';
+-- Pointage du jour J : toutes présentes, sauf Nadia marquée absente
+update public.registrations set present = true  where status = 'confirme' and first_name <> 'Nadia';
+update public.registrations set present = false where first_name = 'Nadia';
 
 -- Notes : Claire, Karim et Mme Dubois (qui ne goûte pas les galettes aux fruits à coque)
 insert into public.scores (registration_id, juror_id, criterion, value)
@@ -47,5 +49,11 @@ update public.scores s set value = t.value
   join public.registrations rt on rt.id = t.registration_id and rt.first_name = 'Lucas'
   join public.registrations rs on rs.first_name = 'Chloé'
  where s.registration_id = rs.id and s.juror_id = t.juror_id and s.criterion = t.criterion;
+
+-- Une galette présente pas encore notée par Karim (pour montrer le blocage de la publication)
+delete from public.scores s
+ using public.registrations r, public.profiles p
+ where s.registration_id = r.id and s.juror_id = p.id
+   and r.first_name = 'Marc' and p.display_name = 'Karim';
 
 select first_name, category, status, present from public.registrations order by category, numero;

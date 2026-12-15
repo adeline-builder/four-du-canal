@@ -55,7 +55,7 @@ create table public.registrations (
   deja_client     text check (deja_client in ('oui', 'non')),
   status          text not null check (status in ('confirme', 'attente', 'desiste')),
   status_at       timestamptz not null default now(),
-  present         boolean not null default false,
+  present         boolean,               -- pointage du jour J : vrai = présente, faux = absente, vide = à pointer
   hors_concours   boolean not null default false,
   tirage_ordre    int check (tirage_ordre between 1 and 50), -- ordre saisi après tirage au sort à la fève (ex aequo)
   cancel_token    uuid not null unique default gen_random_uuid(),
@@ -490,7 +490,7 @@ end $$;
 create trigger apres_capacite after update of capacity on public.settings
   for each row execute function public._apres_capacite();
 
--- Contrôles avant publication : renvoie la liste des problèmes (vide = publiable)
+-- Contrôles avant publication (remplace la version précédente)
 create or replace function public._controle_publication()
 returns text[] language plpgsql stable security definer set search_path = public as $$
 declare
@@ -499,12 +499,22 @@ declare
   v_manquants text;
   v_eg record;
 begin
+  -- 1. Pointage : chaque galette confirmée et en concours doit être Présente ou Absente
+  for v_reg in
+    select r.numero, r.first_name, coalesce(r.galette_name, 'sans nom') as nom
+      from registrations r
+     where r.status = 'confirme' and not r.hors_concours and r.present is null
+     order by r.numero
+  loop
+    v_pb := v_pb || format('Galette n°%s (%s, %s) : à pointer Présente ou Absente.', v_reg.numero, v_reg.nom, v_reg.first_name);
+  end loop;
+
   if not exists (select 1 from public._classement() where complete) then
     v_pb := v_pb || 'Aucune galette présente n''est encore notée.'::text;
   end if;
 
-  -- Chaque galette présente doit avoir la fiche complète (4 critères, « non goûté » compris)
-  -- de chaque juré qui a participé à la notation
+  -- 2. Chaque galette présente doit avoir la fiche complète (4 critères, « non goûté » compris)
+  --    de chaque juré qui a participé à la notation
   for v_reg in
     select r.id, r.numero, coalesce(r.galette_name, 'sans nom') as nom
       from registrations r
@@ -520,7 +530,7 @@ begin
     end if;
   end loop;
 
-  -- Égalités non départagées sur le podium
+  -- 3. Égalités non départagées sur le podium
   for v_eg in
     select distinct category, rang from public._classement() where ex_aequo and rang <= 3
   loop

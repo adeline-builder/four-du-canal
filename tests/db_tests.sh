@@ -104,11 +104,16 @@ PAUL=$($P -c "select id from registrations where email='paul@test.fr';")
 check "Notes refusées sur une galette désistée" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$PAUL','$KARIM','gout',5);")"
 check "Notes acceptées à nouveau après retrait du podium" '^$' "$(user $KARIM "update scores set value = 7 where juror_id='$KARIM' and criterion='aspect' and registration_id='$LEA';")"
 
+echo "--- Pointage obligatoire"
+$P -c "update registrations set present = null where id='$INES';"
+check "Publication refusée : galette à pointer" 'à pointer Présente ou Absente' "$(user $ORG "update settings set podium_publie = true;")"
+$P -c "update registrations set present = true where id='$INES';"
+
 echo "--- Présence"
 $P -c "update settings set podium_publie = false; update registrations set present = false where id='$INES';"
-check "Galette non pointée présente : invisible du jury" '^0$' "$(user $KARIM "select count(*) from jury_galettes() where registration_id='$INES';")"
-check "Galette non pointée présente : non classée" '^0$' "$(user $ORG "select count(*) from classement() where registration_id='$INES';")"
-check "Galette non pointée présente : notes refusées" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$INES','$KARIM','aspect',5) on conflict (registration_id, juror_id, criterion) do update set value = excluded.value;")"
+check "Galette pointée absente : invisible du jury" '^0$' "$(user $KARIM "select count(*) from jury_galettes() where registration_id='$INES';")"
+check "Galette pointée absente : non classée" '^0$' "$(user $ORG "select count(*) from classement() where registration_id='$INES';")"
+check "Galette pointée absente : notes refusées" 'row-level security' "$(user $KARIM "insert into scores (registration_id, juror_id, criterion, value) values ('$INES','$KARIM','aspect',5) on conflict (registration_id, juror_id, criterion) do update set value = excluded.value;")"
 $P -c "update registrations set present = true where id='$INES';"
 
 echo "--- Autres"
