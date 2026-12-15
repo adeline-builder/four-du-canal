@@ -444,17 +444,24 @@ begin
 end $$;
 
 -- Prépare l'e-mail de rappel J-3 pour tous les confirmés qui ne l'ont pas encore reçu
-create or replace function public.queue_reminders()
+create or replace function public._queue_reminders()
 returns int language plpgsql security definer set search_path = public as $$
 declare n int;
 begin
-  if not public.is_organizer() then raise exception 'acces_refuse'; end if;
   insert into email_log (registration_id, type, recipient)
   select r.id, 'rappel', r.email from registrations r
    where r.status = 'confirme'
      and not exists (select 1 from email_log e where e.registration_id = r.id and e.type = 'rappel');
   get diagnostics n = row_count;
   return n;
+end $$;
+
+-- Version appelable par l'organisatrice (bouton de secours) ; la tâche planifiée appelle _queue_reminders()
+create or replace function public.queue_reminders()
+returns int language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_organizer() then raise exception 'acces_refuse'; end if;
+  return public._queue_reminders();
 end $$;
 
 -- Hausse du nombre de places (salle des fêtes obtenue) : la liste d'attente monte automatiquement

@@ -54,14 +54,14 @@
 
         <!-- E-MAILS -->
         <section id="onglet-emails" role="tabpanel" hidden style="padding:0">
-          <div class="alerte alerte-info">Environnement de test : les e-mails sont réellement envoyés, mais uniquement vers l'adresse de test configurée dans Supabase. Le statut « test envoyé » l'indique. Aucun participant ne reçoit de message.</div>
+          <div class="alerte alerte-info">Envoi automatique : toutes les minutes, les e-mails en attente partent tout seuls. Le bouton ci-dessous force un envoi immédiat. Environnement de test : ils sont réellement envoyés, mais uniquement vers l'adresse de test configurée dans Supabase (statut « test envoyé »). Aucun participant ne reçoit de message.</div>
           <h2>Les 4 e-mails du concours</h2>
           <div class="tableau-scroll"><table id="table-modeles"></table></div>
           <div id="apercu" style="margin:1rem 0 2rem"></div>
           <h2>Journal des envois</h2>
           <div class="barre-outils">
             <button class="btn btn-ligne btn-petit" id="rappel">Préparer le rappel J-3</button>
-            <button class="btn btn-petit" id="envoyer-emails">Envoyer les e-mails en attente (test)</button>
+            <button class="btn btn-petit" id="envoyer-emails">Envoyer maintenant (test)</button>
           </div>
           <div class="tableau-scroll"><table id="table-emails"></table></div>
         </section>

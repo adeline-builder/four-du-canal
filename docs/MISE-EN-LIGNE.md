@@ -34,7 +34,18 @@
 
 Si l'envoi renvoie une erreur 401 : dans les réglages de la fonction, désactiver *Verify JWT*. La fonction vérifie elle-même que l'appel vient d'une organisatrice connectée.
 
-## 5. Passer en réel (hors périmètre V1)
+## 5. Envoi automatique toutes les minutes (tâches planifiées)
+
+1. Crée un secret aléatoire d'au moins 32 caractères, par exemple avec le générateur de ton gestionnaire de mots de passe, **sans espace ni apostrophe**. Ne le partage pas.
+2. **Edge Functions > Secrets** : ajoute `CRON_SECRET` = ce secret.
+3. **Edge Functions > send-emails > Code** : colle la dernière version de `supabase/functions/send-emails/index.ts`, puis **Deploy**.
+4. **SQL Editor** : ouvre `supabase/cron-emails.sql`, remplace `COLLE_ICI_TON_CRON_SECRET` par **le même secret**, puis **Run** sans rien sélectionner. Le résultat affiche 2 tâches actives : `envoi-emails` (toutes les minutes) et `rappel-j3` (6 janvier, 9 h à Paris).
+5. Test : inscris quelqu'un sur la page publique, attends une minute ; l'e-mail arrive dans la boîte de test et le journal indique « Test envoyé ».
+6. Suivi : **Integrations > Cron** (ou la table `cron.job_run_details`) montre l'historique des exécutions.
+
+Pour arrêter l'envoi automatique : `select cron.unschedule('envoi-emails');` dans le SQL Editor.
+
+## 6. Passer en réel (hors périmètre V1)
 
 - Vérifier le domaine `lefourducanal.fr` dans Resend (enregistrements DNS chez OVH, via Thomas).
 - Secrets `EMAIL_MODE=production` et `EMAIL_FROM=Le Four du Canal <concours@lefourducanal.fr>`.

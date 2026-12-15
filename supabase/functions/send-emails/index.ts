@@ -9,12 +9,13 @@
 //   EMAIL_FROM       en production : "Le Four du Canal <concours@lefourducanal.fr>"
 //   EMAIL_REPLY_TO   contact.lefourducanal@gmail.com
 //   SITE_URL         https://four-du-canal.adeline-webmeup.workers.dev (liens des e-mails + origine autorisée)
+//   CRON_SECRET      longue chaîne aléatoire, identique au secret 'cron_secret' du Vault (tâche planifiée)
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const SITE = (Deno.env.get('SITE_URL') ?? '').replace(/\/$/, '');
 const cors = {
   'Access-Control-Allow-Origin': SITE ? new URL(SITE).origin : '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-cron-secret',
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'content-type': 'application/json' } });
@@ -59,12 +60,16 @@ Deno.serve(async (req) => {
   const secret = secretKeys.default ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, secret);
 
-  // 1. Seule une organisatrice connectée peut déclencher l'envoi
-  const token = (req.headers.get('authorization') ?? '').replace('Bearer ', '');
-  const { data: u } = await admin.auth.getUser(token);
-  if (!u?.user) return json({ error: 'Connexion requise' }, 401);
-  const { data: profil } = await admin.from('profiles').select('role').eq('id', u.user.id).maybeSingle();
-  if (profil?.role !== 'organisateur') return json({ error: 'Réservé aux organisateurs' }, 403);
+  // 1. Deux appelants autorisés : la tâche planifiée (secret partagé) ou une organisatrice connectée
+  const cronSecret = Deno.env.get('CRON_SECRET');
+  const appelCron = Boolean(cronSecret) && req.headers.get('x-cron-secret') === cronSecret;
+  if (!appelCron) {
+    const token = (req.headers.get('authorization') ?? '').replace('Bearer ', '');
+    const { data: u } = await admin.auth.getUser(token);
+    if (!u?.user) return json({ error: 'Connexion requise' }, 401);
+    const { data: profil } = await admin.from('profiles').select('role').eq('id', u.user.id).maybeSingle();
+    if (profil?.role !== 'organisateur') return json({ error: 'Réservé aux organisateurs' }, 403);
+  }
 
   // L'URL des liens est fixée côté serveur ; celle envoyée par la page ne sert qu'à défaut
   const { site_url } = await req.json().catch(() => ({}));
@@ -104,5 +109,5 @@ Deno.serve(async (req) => {
     }).eq('id', m.id);
     ok ? sent++ : failed++;
   }
-  return json({ sent, failed, mode });
+  return json({ sent, failed, mode, declencheur: appelCron ? 'automatique' : 'manuel' });
 });

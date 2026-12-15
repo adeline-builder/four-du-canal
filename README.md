@@ -12,10 +12,10 @@ Prototype réalisé pour le cas pratique Uncode School « Le Four du Canal ». *
 | Espace organisateurs (`admin.html`) | Fonctionnel | Inscrits, pointage, hors concours, désistement, export CSV, classement, podium, réglages |
 | Espace jury (`jury.html`) | Fonctionnel | Notation à l'aveugle (numéro, galette, allergènes), « non goûté » possible |
 | Classement | Fonctionnel | Calculé par la base : goût ×2, moyenne des jurés ayant noté, ex aequo signalés |
-| E-mails | **Environnement de test** | File d'envoi réelle (`email_log`). L'envoi part vers **une seule adresse de test** via Resend. Aucun participant ne reçoit d'e-mail |
+| E-mails | **Environnement de test, envoi automatique** | File d'envoi (`email_log`) traitée toutes les minutes par une tâche planifiée, rappel J-3 programmé le 6 janvier à 9 h ; bouton d'envoi immédiat en secours. L'envoi part vers **une seule adresse de test** via Resend. Aucun participant ne reçoit d'e-mail |
 | Repli jour J | Fourni | `docs/grille-repli-jour-J.xlsx` applique la même formule |
 
-**Ce qui n'est pas fait :** paiement, envoi réel depuis le domaine lefourducanal.fr (domaine à vérifier), intégration dans WordPress (la page est séparée, avec un lien depuis le site), rappel J-3 automatique (déclenché par un bouton).
+**Ce qui n'est pas fait :** paiement, envoi réel depuis le domaine lefourducanal.fr (domaine à vérifier), intégration dans WordPress (la page est séparée, avec un lien depuis le site), envoi aux vrais participants (domaine à vérifier).
 
 ## Lancer le projet
 
@@ -25,7 +25,7 @@ Le site est fait de fichiers statiques : **pas d'installation, pas de build**.
 2. **Connexion** : URL du projet et clé publique dans `assets/config.js`.
 3. **En local** : `python3 -m http.server 8000` dans ce dossier, puis ouvrir http://localhost:8000.
 4. **En ligne** : Cloudflare Pages, sans commande de build, dossier de sortie `/` (voir `docs/MISE-EN-LIGNE.md`).
-5. **E-mails (facultatif)** : déployer `supabase/functions/send-emails` et définir ses secrets.
+5. **E-mails (facultatif)** : déployer `supabase/functions/send-emails`, définir ses secrets, puis lancer `supabase/cron-emails.sql` pour l'envoi automatique (voir `docs/MISE-EN-LIGNE.md`).
 
 ## Comptes de démonstration
 

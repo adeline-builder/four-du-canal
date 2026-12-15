@@ -61,4 +61,6 @@ Script : `tests/db_tests.sh`.
 
 ## Non vérifié
 
+- Les tâches planifiées (`cron-emails.sql`) : `pg_cron`, `pg_net` et le Vault n'existent que sur Supabase. Vérifiés localement : la préparation du rappel, l'impossibilité de l'appeler depuis l'API, le refus du script si le secret n'est pas remplacé. À tester en ligne : inscription, puis e-mail reçu en moins d'une minute.
+
 - L'envoi à de vrais participants : impossible sans domaine vérifié (prévu hors V1).

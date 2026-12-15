@@ -13,7 +13,7 @@ export const EMAILS = {
   },
   rappel: {
     nom: 'Rappel J-3',
-    declencheur: 'Bouton « Préparer le rappel J-3 », à cliquer le mercredi 6 janvier',
+    declencheur: 'Automatique le mercredi 6 janvier à 9 h (bouton « Préparer le rappel J-3 » en secours)',
     destinataire: 'Tous les inscrits confirmés, une seule fois chacun',
   },
   place_liberee: {
